@@ -1,5 +1,10 @@
 # libsilk
-This filter decodes standalone SILK speech files using the SILK SDK.
+This filter decodes SILK speech files (.silk, .slk, with the header "#!SILK_V3"), such as the voice messages of WeChat and QQ, to mono 16-bit sound at 24 kHz, with the SILK SDK of Skype. This is not the SILK carried inside Opus: the two streams differ by their frame header.
+
+## Credits
+
+* The SILK SDK decodes the speech. It is by Skype Limited, and its sources are kept by [silk-v3-decoder](https://github.com/kn007/silk-v3-decoder). Licence: BSD of three clauses, without any patent right.
+* [GPAC](https://github.com/gpac/gpac), by Telecom Paris, is the framework of the filter. Licence: LGPL 2.1 or later.
 
 ## Requirements
 
@@ -40,42 +45,6 @@ emmake make
 ```
 
 Once built, you can use and distribute libsilk_1.wasm with your universal tags.
-
-## Why the SILK SDK and not libopus
-
-SILK is the speech half of Opus, and libopus does carry a SILK decoder — but
-not this bitstream. When SILK was folded into Opus its frame header moved into
-the Opus TOC byte, so libopus's `silk_Decode` expects the caller to supply the
-internal sampling rate and the number of frames in the packet, and no longer
-reads them from the stream. A standalone `.silk` file still has them in the
-frame, where the SDK left them.
-
-The two are therefore not interchangeable, and not by a little: decoding a real
-`.silk` file with libopus's SILK measures **-20 dB SNR** against the SDK's own
-decode of the same file.
-
-## The file format
-
-Nine bytes `#!SILK_V3`, then per packet a 16-bit little-endian length and that
-many bytes; a length of -1 ends the stream. Some writers — WeChat is the common
-case — put one extra byte in front of the magic, so it is looked for at offset
-0 and offset 1.
-
-The format carries no sampling rate, which is why `srate` is an option
-defaulting to 24 kHz, the rate the SDK's own test decoder uses. It carries no
-packet duration either, but that needs no option: the decoder is called until
-it says it has no more internal frames for the packet.
-
-## Rebuilding the library
-
-```bash
-cd $SILK_SDK/silk
-emmake make lib CC=emcc AR=emar RANLIB=emranlib \
-    CFLAGS="-fPIC -O3 -DNDEBUG -Iinterface -Isrc -Itest"
-```
-
-The include paths have to be repeated: overriding `CFLAGS` drops the ones the
-SDK's Makefile sets.
 
 ## Documentation
 

@@ -1,22 +1,30 @@
 {
     "name": "libsilk",
+    "version": "1.0.0",
     "description": "SILK speech decoder",
     "filters": [
         "silkdec"
     ],
-    "help": "This filter decodes standalone SILK speech files using the SILK SDK. This is not the SILK carried inside Opus: the two bitstreams differ by the frame header Opus moved into its TOC byte.",
+    "help": "This filter decodes SILK speech files (.silk, .slk, with the header \"#!SILK_V3\"), such as the voice messages of WeChat and QQ, to mono 16-bit sound at 24 kHz, with the SILK SDK of Skype. This is not the SILK carried inside Opus: the two streams differ by their frame header.",
     "support": [
         "audio"
     ],
-    "sources": "https://bevara.ddns.net/sources/libsilk.accessor",
+    "sources": "https://github.com/Bevara/libsilk",
+    "projects": [
+        "gpac",
+        "silk"
+    ],
     "filter_source": {
         "silkdec": "dec_silk.c"
     },
     "extension": {
-        "silk": "audio"
+        "silk": "audio",
+        "slk": "audio"
     },
     "using": [
         "mm_solver_minimal_1.0.1",
+        "mm_solver_minimal_1.0.8",
+        "mm_solver_minimal_1.0.9",
         "mm_solver_1.0.1",
         "mm_solver_1.0.2",
         "mm_solver_1.0.3",
@@ -25,11 +33,14 @@
         "mm_solver_1.0.6",
         "mm_solver_1.0.7",
         "mm_solver_1.0.8",
-        "mm_solver_1.0.9"
+        "mm_solver_1.0.9",
+        "mm_solver_1.0.17",
+        "mm_solver_1.0.18",
+        "mm_solver_1.0.19"
     ],
     "patents": {
         "status": "under-review",
-        "note": "SILK: Skype SDK licence",
-        "checked": "2026-10-16"
+        "note": "Skype licensed its SILK patents royalty-free for the codec that became part of Opus; the licence of this SDK grants none",
+        "checked": "2026-12-27"
     }
 }

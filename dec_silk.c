@@ -166,11 +166,22 @@ static GF_Err silkdec_process(GF_Filter *filter)
 	{
 		s16 nb_bytes = (s16)(data[pos] | (data[pos + 1] << 8));
 		u32 frames = 0;
+		const u8 *payload;
+		u8 small[8];
 		pos += 2;
 		if (nb_bytes < 0)
 			break; /* end of stream marker */
 		if (pos + (u32)nb_bytes > size)
 			break;
+
+		/* the range decoder reads four bytes to start with, whatever the size */
+		payload = data + pos;
+		if (nb_bytes < 4)
+		{
+			memset(small, 0, sizeof(small));
+			memcpy(small, payload, (size_t)nb_bytes);
+			payload = small;
+		}
 
 		/* One call per internal frame; the decoder says when the packet is
 		 * exhausted. This is what makes the packet duration something the
@@ -180,7 +191,7 @@ static GF_Err silkdec_process(GF_Filter *filter)
 			s16 got = 0;
 			if ((nb_samples + ctx->srate * 60 / 1000) * 2 > out_alloc)
 				break;
-			if (SKP_Silk_SDK_Decode(dec, &ctl, 0, data + pos, nb_bytes,
+			if (SKP_Silk_SDK_Decode(dec, &ctl, 0, payload, nb_bytes,
 			                        (s16 *)(output + (size_t)nb_samples * 2), &got))
 			{
 				GF_LOG(GF_LOG_WARNING, GF_LOG_CODEC, ("[SILKDec] Packet at offset %u did not decode, stopping\n", pos));
